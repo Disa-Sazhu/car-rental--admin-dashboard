@@ -1,12 +1,17 @@
-﻿@{
-    Layout = "_AdminLayout"; // Ensure it uses the LoginLayout
+﻿@page
+@model Car_Rental.Pages.Admin.DashboardModel
+@using System.Text.Json
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Admin Dashboard";
 }
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
 
-<body>
 <div class="container-fluid mt-4">
-    <!-- Change Password Modal -->
+
+    <!-- 🔐 Change Password Modal -->
     <div class="modal fade" id="changePasswordModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -14,16 +19,13 @@
                     <h5 class="modal-title" id="changePasswordModalLabel">
                         <i class="bi bi-key-fill"></i> Set Your New Password
                     </h5>
-                    <!-- Inga close button illa, so user kandippa maathithaan aaganum -->
                 </div>
                 <div class="modal-body">
                     <p class="text-muted">For security reasons, you must change your initial password before you can proceed.</p>
 
-                    <!-- Indha form thaan AJAX moolamaaga submit aagum -->
                     <form id="changePasswordForm">
                         @Html.AntiForgeryToken()
 
-                        <!-- Error messages kaatturadharku oru idam -->
                         <div id="passwordErrorAlert" class="alert alert-danger d-none" role="alert"></div>
 
                         <div class="form-floating mb-3">
@@ -43,17 +45,15 @@
         </div>
     </div>
 
-    <!-- Top Stats -->
-    <div class="row g-4">
-
-        <!-- Total Cars -->
+    <!-- 🧾 Stat Cards -->
+    <div class="row g-4 mb-4">
         <div class="col-md-2">
             <div class="card shadow-sm border-0">
                 <div class="card-body bg-primary text-white rounded">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h6 class="mb-1">Total Cars</h6>
-                            <h3 class="fw-bold mb-0">@Model.TotalCars</h3>
+                            <h6>Total Cars</h6>
+                            <h3 class="fw-bold">@Model.TotalCars</h3>
                         </div>
                         <i class="bi bi-car-front-fill fs-2"></i>
                     </div>
@@ -61,14 +61,13 @@
             </div>
         </div>
 
-        <!-- Total Bookings -->
         <div class="col-md-2">
             <div class="card shadow-sm border-0">
                 <div class="card-body bg-success text-white rounded">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h6 class="mb-1">Total Bookings</h6>
-                            <h3 class="fw-bold mb-0">@Model.TotalBookings</h3>
+                            <h6>Total Bookings</h6>
+                            <h3 class="fw-bold">@Model.TotalBookings</h3>
                         </div>
                         <i class="bi bi-journal-bookmark-fill fs-2"></i>
                     </div>
@@ -76,14 +75,13 @@
             </div>
         </div>
 
-        <!-- Active Customers -->
         <div class="col-md-2">
             <div class="card shadow-sm border-0">
                 <div class="card-body bg-warning text-dark rounded">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h6 class="mb-1">Active Customers</h6>
-                            <h3 class="fw-bold mb-0">@Model.ActiveCustomers</h3>
+                            <h6>Active Customers</h6>
+                            <h3 class="fw-bold">@Model.ActiveCustomers</h3>
                         </div>
                         <i class="bi bi-people-fill fs-2"></i>
                     </div>
@@ -91,14 +89,13 @@
             </div>
         </div>
 
-        <!-- Available Cars -->
         <div class="col-md-2">
             <div class="card shadow-sm border-0">
                 <div class="card-body bg-secondary text-white rounded">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h6 class="mb-1">Available Cars</h6>
-                            <h3 class="fw-bold mb-0">@Model.AvailableCars</h3>
+                            <h6>Available Cars</h6>
+                            <h3 class="fw-bold">@Model.AvailableCars</h3>
                         </div>
                         <i class="bi bi-check-circle-fill fs-2"></i>
                     </div>
@@ -106,76 +103,141 @@
             </div>
         </div>
 
-        <!-- Total Revenue -->
-        @* <div class="col-md-2">
+        <div class="col-md-2">
             <div class="card shadow-sm border-0">
-                <div class="card-body bg-success text-white rounded">
+                <div class="card-body bg-info text-white rounded">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h6 class="mb-1">Total Revenue</h6>
-                            <h3 class="fw-bold mb-0">₹@Model.TotalRevenue.ToString("N0")</h3>
+                            <h6>Total Revenue</h6>
+                            <h3 class="fw-bold">₹@Model.TotalRevenue.ToString("N0")</h3>
                         </div>
                         <i class="bi bi-currency-rupee fs-2"></i>
                     </div>
                 </div>
             </div>
-        </div>  *@
-    </div> 
+        </div>
+    </div>
+
+    <!-- 📊 Charts -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="card-title">Rentals Per Month</h6>
+                    <canvas id="rentalsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="card-title">Car Status</h6>
+                    <canvas id="carStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📋 Recent Rentals -->
+    <h4 class="mt-5">Recent Rentals</h4>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Car</th>
+                    <th>Rental Date</th>
+                    <th>Return Date</th>
+                    <th>Total Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var rental in Model.RecentRentals)
+                {
+                    <tr>
+                        <td>@rental.Id</td>
+                        <td>@rental.CustomerName</td>
+                        <td>@rental.CarReg</td>
+                        <td>@rental.RentalDate.ToString("yyyy-MM-dd")</td>
+                        <td>@(rental.ReturnDate?.ToString("yyyy-MM-dd") ?? "Ongoing")</td>
+                        <td>₹@rental.TotalAmount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
-    @section Scripts {
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
 
-                // Controller'la irundhu varra flag'ah check panrom
-                const mustChangePassword = @Html.Raw(Json.Serialize(Model.MustChangePassword));
+<!-- ✅ Scripts -->
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-                if (mustChangePassword) {
-                    // Modal'ah open seiyum code
-                    var passwordModalElement = document.getElementById('changePasswordModal');
-                    var passwordModal = new bootstrap.Modal(passwordModalElement);
-                    passwordModal.show();
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const mustChangePassword = @Html.Raw(JsonSerializer.Serialize(Model.MustChangePassword));
 
-                    // Form'ah select panrom
-                    var changePasswordForm = document.getElementById('changePasswordForm');
-                    var errorAlert = document.getElementById('passwordErrorAlert');
+            if (mustChangePassword) {
+                const passwordModalElement = document.getElementById('changePasswordModal');
+                const passwordModal = new bootstrap.Modal(passwordModalElement);
+                passwordModal.show();
 
-                    // Form submit seiyumbodhu enna seiyanum'nu solrom
-                    changePasswordForm.addEventListener('submit', function (event) {
-                        event.preventDefault(); // Page reload aaguradhai thadukkurom
+                const changePasswordForm = document.getElementById('changePasswordForm');
+                const errorAlert = document.getElementById('passwordErrorAlert');
 
-                        // Form'la irukkura data'vai eduthu, AJAX moolamaaga anuppurom
-                        fetch('/Admin/UpdatePassword', {
-                            method: 'POST',
-                            body: new FormData(changePasswordForm),
-                            headers: {
-                                // AntiForgeryToken'oda serthu anuppanum
-                                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
-                            }
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                // Vetrigaramaaga mudindhaal, modal'ah close pannittu, page'ah refresh panrom
-                                passwordModal.hide();
-                                // Ungalukku vendumnaal oru success message kaattalam
-                                alert('Password updated successfully! The page will now reload.');
-                                location.reload();
-                            } else {
-                                // Tholvi adaindhaal, error message'ah kaattrom
-                                errorAlert.textContent = data.message;
-                                errorAlert.classList.remove('d-none');
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                            errorAlert.textContent = 'An unexpected error occurred. Please try again.';
+                changePasswordForm.addEventListener('submit', function (event) {
+                    event.preventDefault();
+
+                    fetch('/Admin/UpdatePassword', {
+                        method: 'POST',
+                        body: new FormData(changePasswordForm),
+                        headers: {
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            passwordModal.hide();
+                            alert('Password updated successfully! Reloading...');
+                            location.reload();
+                        } else {
+                            errorAlert.textContent = data.message;
                             errorAlert.classList.remove('d-none');
-                        });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        errorAlert.textContent = 'Unexpected error. Please try again.';
+                        errorAlert.classList.remove('d-none');
                     });
+                });
+            }
+
+            // Rentals Per Month Chart
+            new Chart(document.getElementById('rentalsChart'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.RentalMonths)),
+                    datasets: [{
+                        label: 'Rentals',
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.RentalCounts)),
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)'
+                    }]
                 }
             });
-        </script>
-    }
-</body>
 
-     
+            // Car Status Pie Chart
+            new Chart(document.getElementById('carStatusChart'), {
+                type: 'pie',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.CarStatusLabels)),
+                    datasets: [{
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.CarStatusCounts)),
+                        backgroundColor: @Html.Raw("['#4CAF50', '#FF9800', '#F44336']")
+                    }]
+                }
+            });
+        });
+    </script>
+}
